@@ -64,3 +64,13 @@ production_electricity = hicp_energy + producer_prices_electricity + CRUDOIL_log
 
 production_mining = hicp_energy + producer_prices_mining + CRUDOIL_log + DJSTOXX_log + *LCPCASH_log_diff*
 
+
+
+
+\begin{align}
+\label{eq:2}
+q_t = \alpha_{qp} p_t \\
+y_t = \alpha_{yp} p_t \\
+q_t = \beta_{qy} y_t + \beta_{qp} p_t + \beta_{qi} i_t \\
+i_t = \phi_1 q_t + \phi_2 y_t + \phi_3 p_t
+\end{align}
