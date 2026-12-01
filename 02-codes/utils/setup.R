@@ -10,6 +10,7 @@ library(glue)
 library(lpirfs)
 library(zoo)
 library(patchwork)
+library(BHSBVAR)
 
 # Avoid error if Java is not installed
 tryCatch({
