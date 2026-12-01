@@ -153,7 +153,7 @@ map_dfr(
 # Non-linear LP ------------------------------------------------------------
 # Search grid to find the gamma which maximise the R² for the first horizon
 # For each country, specification and shock
-a <- map_dfr(
+map_dfr(
   df_main |> pull(country) |> unique(),
   \(country_name) function_grid_search_lp_gamma_country(
     df = df_main,
@@ -166,8 +166,6 @@ a <- map_dfr(
     switching_var = "CRUDOIL_log_diff"
   )
 ) |>
-  view()
-
   write_csv(a, file = here(path_processed_data_LP_nl_folder, "gamma.csv"))
 
 # Estimate the NL-LP for each country and specification
