@@ -122,6 +122,7 @@ walk(
 
 
 # Linear LP ----------------------------------------------------------------
+## Supply shocks -----------------------------------------------------------
 # Create and save graphs for Linear LP IRFs for each specification and country
 map_dfr(
   df_main |> pull(country) |> unique(),
@@ -133,21 +134,73 @@ map_dfr(
         list_endog = list_endog,
         list_exog_copper = list_exog_copper,
         list_exog_oil = list_exog_oil,
-        shock_copper = "LCPCASH_log_diff",
-        shock_oil = "CRUDOIL_log_diff"
+        shock_copper = "copper_supply_shocks",
+        shock_oil = "oil_supply_shocks"
       )
 
     ggsave(
-      here(path_output_graphs_lp_lin_country_folder, glue("lp-lin-{country_name}.png")),
+      here(
+        path_output_graphs_lp_lin_country_folder,
+        "supply-shocks",
+        glue("lp-lin-{country_name}.png")
+      ),
       res_lp[["graph_lp_lin"]],
       width = 30,
-      height = 20
+      height = 20,
+      create.dir = TRUE
     )
 
     return(res_lp[["df_lp_lin"]])
   }
 ) |>
-  write_csv(file = here(path_processed_data_LP_lin_folder, "lp-lin-res.csv"))
+  write_csv(
+    file =
+      here(
+        path_processed_data_LP_lin_folder,
+        "lp-lin-res-supply-shock.csv"
+      )
+  )
+
+
+
+## Consumption demand shocks -----------------------------------------------
+# Create and save graphs for Linear LP IRFs for each specification and country
+map_dfr(
+  df_main |> pull(country) |> unique(),
+  \(country_name) {
+    res_lp <-
+      function_lp_lin_graph_country(
+        df = df_main,
+        country_name = country_name,
+        list_endog = list_endog,
+        list_exog_copper = list_exog_copper,
+        list_exog_oil = list_exog_oil,
+        shock_copper = "copper_consumption_demand_shocks",
+        shock_oil = "oil_consumption_demand_shocks"
+      )
+
+    ggsave(
+      here(
+        path_output_graphs_lp_lin_country_folder,
+        "consumption-demand-shocks",
+        glue("lp-lin-consumption-demand-shocks-shock-{country_name}.png")
+      ),
+      res_lp[["graph_lp_lin"]],
+      width = 30,
+      height = 20,
+      create.dir = TRUE
+    )
+
+    return(res_lp[["df_lp_lin"]])
+  }
+) |>
+  write_csv(
+    file =
+      here(
+        path_processed_data_LP_lin_folder,
+        "lp-lin-res-consumption-demand-shock.csv"
+      )
+  )
 
 
 # Non-linear LP ------------------------------------------------------------
@@ -217,3 +270,5 @@ map_dfr(
 
 
   
+
+
