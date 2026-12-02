@@ -53,3 +53,6 @@ path_output_graphs_lp_lin_country_folder <-
 path_output_graphs_lp_nl_country_folder <-
   here(path_output_graphs_folder, "lp-nl-country")
 
+# Path to Robject folder
+path_output_Robject_folder <-
+  here(path_output_folder, "Robject")
