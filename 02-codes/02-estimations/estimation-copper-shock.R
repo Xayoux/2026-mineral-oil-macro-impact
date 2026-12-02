@@ -388,10 +388,10 @@ BHSBVAR_estimation <-
     ),
     shocknames =
       c(
-        "copper_supply_shock",
-        "world_activity_shock",
-        "copper_consumption_demand_shock",
-        "copper_inventory_demand_shock"
+        "copper_supply_shocks",
+        "world_activity_shocks",
+        "copper_consumption_demand_shocks",
+        "copper_inventory_demand_shocks"
       ),
     pA = pA,
     pdetA = NULL,
