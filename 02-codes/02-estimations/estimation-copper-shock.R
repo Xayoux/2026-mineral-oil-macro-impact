@@ -9,16 +9,24 @@ n_sim <- 100000 # Number of draws
 degree_freedom <- 3 # Degree of freedom for Student distribution of matrix A parameters
 
 # Draw for each coef given the mean and optimal sigma found
-alpha_qp <- func_draw_trunc_student(n_sim, 0.33, 0.296, degree_freedom, "positive", lambda = 0, seed = 23456)
-alpha_yp <- func_draw_trunc_student(n_sim, 0, 0.171, degree_freedom, "negative", lambda = 0, seed = 23456)
+alpha_qp <- func_draw_trunc_student(n_sim, 0.33, 0.296, degree_freedom,
+                                    "positive", lambda = 0, seed = 23456)
+alpha_yp <- func_draw_trunc_student(n_sim, 0, 0.171, degree_freedom,
+                                    "negative", lambda = 0, seed = 23456)
 
-beta_qy  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "positive", lambda = 0, seed = 23456)
-beta_qp  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "negative", lambda = 0, seed = 23456)
-beta_qi  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "none", lambda = 0, seed = 23456)
+beta_qy  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                    "positive", lambda = 0, seed = 23456)
+beta_qp  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                    "negative", lambda = 0, seed = 23456)
+beta_qi  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                    "none", lambda = 0, seed = 23456)
 
-phi_1  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "none", lambda = 0, seed = 23456)
-phi_2  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "none", lambda = 0, seed = 23456)
-phi_3  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom, "none", lambda = 0, seed = 23456)
+phi_1  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                  "none", lambda = 0, seed = 23456)
+phi_2  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                  "none", lambda = 0, seed = 23456)
+phi_3  <- func_draw_trunc_student(n_sim,  0, 0.314, degree_freedom,
+                                  "none", lambda = 0, seed = 23456)
 
 
 # Compute the det(A) for each draw
@@ -369,7 +377,7 @@ pA[, , 8] <-
 
 
 tictoc::tic()
-a <-
+BHSBVAR_estimation <-
   func_BHSVAR_estimation(
     df = df_global_data,
     variables = c(
@@ -378,118 +386,13 @@ a <-
       "LCPCASH_sa_log_diff",
       "LCPWARE_delta_sa"
     ),
-    pA = pA,
-    pdetA = NULL,
-    pH = NULL,
-    lambda0 = 0.5,
-    lambda1 = 1,
-    lambda3 = 100,
-    kappa1_val = 0.1, #0.5
-    nlags = 4,
-    itr = 300000,
-    burn = 200000,
-    thin = 1,
-    save_folder = NULL,
-    return = TRUE,
-    print_plots = TRUE
-  )
-tictoc::toc()
-
-# SVAR 3 variables ----------------------------------------------------------
-{pA <- array(data = NA, dim = c(3, 3, 8))
-pA[, , 1] <- 
-  c(
-    NA, 0, 0, 
-    0, NA, 0, 
-    0, 0, NA
-)
-pA[, , 2] <- 
-  c(
-    NA, -1, -1,
-    -1, NA, 1,
-    1, -1, NA
-  )
-pA[, , 3] <- 
-  c(
-    1, 0, -0.33, 
-    0, 1, 0, 
-    0.631, 0, 1
-  )
-pA[, , 4] <- 
-  c(
-    NA, 0.171, 0.296, 
-    0.171, NA, 0.171, 
-    0.221, 0.314, NA
-  )
-pA[, , 5] <- 
-  c(
-    NA, 3, 3, 
-    3, NA, 3, 
-    3, 3, NA
-  )
-pA[, , 6] <- 
-  c(
-    NA, NA, NA, 
-    NA, NA, NA, 
-    NA, NA, NA
-  )
-pA[, , 7] <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA)
-pA[, , 8] <- c(NA, 0.5, 0.5, 0.5, NA, 0.5, 0.5, 0.5, NA)}
-
-
-# Priors for det(A)
-{pdetA <- array(data = NA, dim = c(1, 1, 6))
-pdetA[1,1,1] <- 1
-pdetA[1,1,2] <- NA
-pdetA[1,1,3] <- 0.7145
-pdetA[1,1,4] <- 0.0882
-pdetA[1,1,5] <- 3
-pdetA[1,1,6] <- -1.8097}
-
-
-# Priors for A^-1
-{pH <- array(data = NA, dim = c(3, 3, 6))
-pH[, , 1] <- 
-  c(
-    NA, NA, 0, 
-    NA, NA, 0, 
-    0, 0, 0
-  )
-pH[, , 2] <- 
-  c(
-    NA, NA, 1, 
-    NA, NA, -1, 
-    -1, 1, 1
-  )
-pH[, , 3] <- 
-  c(
-    NA, NA, 0, 
-    NA, NA, 0, 
-    0, 0, 0
-  )
-pH[, , 4] <- 
-  c(
-    NA, NA, 0.611, 
-    NA, NA, 0.611, 
-    0.611, 0.611, 0.611
-  )
-pH[, , 5] <- 
-  c(
-    NA, NA, 3, 
-    NA, NA, 3, 
-    3, 3, 3
-  )
-pH[, , 6] <- c(NA, NA, NA, NA, NA, NA, NA, NA, NA)
-}
-
-a_3var <-
-  func_BHSVAR_estimation(
-    df = df_global_data,
-    variables = c(
-      "copper_production_sa_log_diff",
-      "world_industrial_production_sa_log_diff",
-      "LCPCASH_sa_log_diff"
-    ),
+    shocknames =
+      c(
+        "copper_supply_shock",
+        "world_activity_shock",
+        "copper_consumption_demand_shock",
+        "copper_inventory_demand_shock"
+      ),
     pA = pA,
     pdetA = NULL,
     pH = NULL,
@@ -497,20 +400,15 @@ a_3var <-
     lambda1 = 1,
     lambda3 = 100,
     kappa1_val = 2, #0.5
-    nlags = 4,
+    nlags = 12,
     itr = 300000,
     burn = 200000,
     thin = 1,
-    save_folder = NULL,
+    save_path_estimation = here(path_output_Robject_folder, "BHSBVAR-4-variables-classic.RDS"),
+    save_path_df_shocks = here(path_processed_data_folder, "main-data",
+                               "df-copper-shocks.csv"),
     return = TRUE,
     print_plots = TRUE
   )
 tictoc::toc()
 
-df_global_data |>
-  select(all_of(c(
-      "copper_production_sa_log_diff",
-      "world_industrial_production_sa_log_diff",
-      "LCPCASH_sa_log_diff"
-  ))) |>
-  drop_na()
