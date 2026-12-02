@@ -70,16 +70,25 @@ theme_set(
 # Df for country specific data
 if (file.exists(here(path_processed_data_main_data_folder, "df-country-data.csv"))) {
   df_country_data <-
-  here(path_processed_data_main_data_folder, "df-country-data.csv") |>
-  read_csv(show_col_types = FALSE)
+    here(path_processed_data_main_data_folder, "df-country-data.csv") |>
+    read_csv(show_col_types = FALSE)
 }
 
 
 # Df for global data
 if (file.exists(here(path_processed_data_main_data_folder, "df-global-data.csv"))) {
   df_global_data <-
-  here(path_processed_data_main_data_folder, "df-global-data.csv") |>
-  read_csv(show_col_types = FALSE)
+    here(path_processed_data_main_data_folder, "df-global-data.csv") |>
+    read_csv(show_col_types = FALSE)
+}
+
+
+# Df for copper shocks data data
+if (file.exists(here(path_processed_data_main_data_folder, "df-copper-shocks.csv"))) {
+  df_copper_shocks <-
+    here(path_processed_data_main_data_folder, "df-copper-shocks.csv") |>
+    read_csv(show_col_types = FALSE) |>
+    select(time, copper_supply_shock, copper_consumption_demand_shock)
 }
 
 
@@ -94,6 +103,14 @@ if (
       df_global_data,
       join_by(time == time)
     )
+  if (file.exists(here(path_processed_data_main_data_folder, "df-copper-shocks.csv"))) {
+    df_main <-
+      df_main |>
+      left_join(
+        df_copper_shocks,
+        join_by(time == time)
+      )
+  }
 }
 
 
