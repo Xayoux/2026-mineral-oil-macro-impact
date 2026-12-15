@@ -11,6 +11,8 @@ library(lpirfs)
 library(zoo)
 library(patchwork)
 library(BHSBVAR)
+library(foreach)
+library(tvReg)
 
 # Avoid error if Java is not installed
 tryCatch({

@@ -48,8 +48,8 @@ df_hicp <-
     values_from = hicp,
     names_prefix = "hicp_"
   ) |>
-  select(time, country, hicp_total_ne, hicp_industrial_goods_ne) |>
-  print()
+  select(time, country, hicp_total_ne, hicp_industrial_goods_ne, hicp_total,
+         hicp_industrial_goods, hicp_energy) 
 
 
 
@@ -95,8 +95,7 @@ df_producer_prices <-
     names_from = type,
     values_from = producer_prices,
     names_prefix = "producer_prices_"
-  ) |>
-  print()
+  )
 
 
 # Import data on production in industry
@@ -141,13 +140,54 @@ df_production <-
     names_from = type,
     values_from = production,
     names_prefix = "production_"
-  ) |>
-  print()
+  )
 
 
 # Import global data --------------------------------------------------------
-# Import data for copper & oil prices & Eurostoxx
-df_financial <-
+# Import US CPI data (to have real prices for copper and WTI)
+df_us_ipc <-
+  here(
+    path_raw_data_folder,
+    "CPIAUCSL.csv"
+  ) |>
+  read_csv() |>
+  rename(time = observation_date) |>
+  mutate(
+    time = str_sub(as.character(time), 1, -4)
+  )
+
+# Import EU CPI data (to have real prices for Brent)
+df_eu_hicp <-
+  here(
+    path_raw_data_folder,
+    "prc_hicp_minr__custom_24704339_spreadsheet.xlsx"
+  ) |>
+  read_xlsx(
+    sheet = "Sheet 1",
+    skip = 8,
+    na = c("", ":")
+  ) |>
+  clean_names() |>
+  # Remove descriptive rows
+  filter(
+    !geo_labels %in% c("TIME", "Special value"),
+    !is.na(geo_labels)
+  ) |>
+  # Convert data into numeric
+  mutate(
+    across(
+      .cols = !geo_labels,
+      .fns = as.numeric
+    )
+  ) |>
+  rename(
+    time = geo_labels,
+    CPIEU = european_union_eu6_1958_eu9_1973_eu10_1981_eu12_1986_eu15_1995_eu25_2004_eu27_2007_eu28_2013_eu27_2020
+  ) 
+
+
+# Import data for copper & oil prices & Eurostoxx (end of period data)
+df_financial_eop <-
   here(
     path_raw_data_folder,
     "refinitiv-data.xlsx"
@@ -155,12 +195,43 @@ df_financial <-
   read_xlsx(
     skip = 4
   ) |>
-  rename(time = Code) |>
+  rename(
+    time = Code,
+    LCPCASH_eop = LCPCASH,
+    CRUDOIL_eop = CRUDOIL,
+    EIAEBRT_eop = EIAEBRT,
+    DJSTOXX_eop = DJSTOXX
+  ) |>
   # Remove days indication : no days in other datasets
   mutate(
     time = str_sub(as.character(time), 1, -4)
+  ) 
+
+
+# Import data for copper & oil prices & Eurostoxx (average of month data)
+df_financial_av <-
+   here(
+    path_raw_data_folder,
+    "refinitiv-data-daily.xlsx"
   ) |>
-  print()
+  read_xlsx(
+    skip = 4, guess_max = 100000
+  ) |>
+  rename(time = Code) |>
+  mutate(
+    time = str_sub(as.character(time), 1, -4)
+  ) |>
+  mutate(
+    .by = time,
+    across(
+      .cols = c(LCPCASH, CRUDOIL, EIAEBRT, DJSTOXX),
+      .fns = mean,
+      .names = "{.col}_av"
+    )
+  ) |>
+  select(time, ends_with("_av")) |>
+  distinct()
+
 
 
 # Import data on monthly world copper production
@@ -179,8 +250,7 @@ df_copper_production <-
     time = str_sub(as.character(time), 1, -4)
   ) |>
   select(time, CUIWMPM) |>
-  rename(copper_production = CUIWMPM) |>
-  print()
+  rename(copper_production = CUIWMPM)
 
 
 # Import data on copper LME and COMEX stocks
@@ -200,8 +270,7 @@ df_copper_stocks <-
     HGCMXST = HGCMXST * 0.9071874,
     copper_stocks_total = LCPWARE + HGCMXST
   ) |>
-  select(time, LCPWARE) |>
-  print()
+  select(time, LCPWARE)
 
 
 # Import data on world industrial production
@@ -217,8 +286,7 @@ df_world_industrial_production <-
     world_industrial_production = oecd_6nme_industrial_production
   ) |>
   select(time, world_industrial_production) |>
-  mutate(time = str_sub(as.character(time), 1, -4)) |>
-  print()
+  mutate(time = str_sub(as.character(time), 1, -4))
 
 
 # Import data on oil supply shocks
@@ -233,8 +301,7 @@ df_oil_supply_shock <-
     time = x1
   ) |>
   select(time, oil_supply_shocks) |>
-  mutate(time = str_sub(as.character(time), 1, -4)) |>
-  print()
+  mutate(time = str_sub(as.character(time), 1, -4))
 
 
 # Import data on oil demand shocks
@@ -249,16 +316,15 @@ df_oil_demand_shock <-
     time = x1
   ) |>
   select(time, oil_consumption_demand_shocks) |>
-  mutate(time = str_sub(as.character(time), 1, -4)) |>
-  print()
+  mutate(time = str_sub(as.character(time), 1, -4))
 
 
 # Create main database ------------------------------------------------------
 # Create tibble for global data
 df_global_data <-
   # Take df with global data -> but not for shocks -> na sa for shocks
-  list(df_financial, df_copper_production, df_copper_stocks,
-       df_world_industrial_production) |>
+  list(df_financial_eop, df_financial_av, df_copper_production, df_copper_stocks,
+       df_world_industrial_production, df_eu_hicp) |>
   reduce(full_join, by = "time") |>
   # Convert time in a Date type (need for ts and lag)
   mutate(time = as.Date(paste0(time, "-01"))) |>
@@ -318,9 +384,24 @@ df_global_data <-
     names_glue = "{variable}{ifelse(.value == 'value_sa', '_sa', '')}"
   ) |>
   arrange(time) |>
-  # Compute the log for all variables except world_industrial_production
-  # Already index data
+  # merge with us cpi data (already seasonally adjusted)
+  left_join(
+    df_us_ipc |> mutate(time = as.Date(as.yearmon(time))),
+    join_by(time == time)
+  ) |>
   mutate(
+    across(
+      .cols = c(starts_with(c("LCPCASH", "CRUDOIL"))),
+      .fns= \(x) {(x / CPIAUCSL) * 100},
+      .names = "{.col}_real"
+    ),
+    across(
+      .cols = c(starts_with("EIAEBRT")),
+      .fns= \(x) {(x / CPIEU_sa) * 100},
+      .names = "{.col}_real"
+    ),
+    # Compute the log for all variables except world_industrial_production
+    # Already index data
     across(
       .cols = !c(time, starts_with("world_industrial_production")),
       .fns = \(x) {log(x)},
@@ -348,8 +429,7 @@ df_global_data <-
   full_join(
     df_oil_supply_shock |> mutate(time = as.Date(as.yearmon(time))),
     join_by(time)
-  ) |>
-  print()
+  )
 
 
 write_csv(
@@ -431,21 +511,32 @@ df_country_data <-
     names_glue = "{variable}{ifelse(.value == 'value_sa', '_sa', '')}"
   ) |>
   arrange(time) |>
-  # Compute log_diff for all variables except variables already in log
+  # Compute log for each variable
   mutate(
     across(
       .cols = !c(time, country),
-      .fns = \(x) {(log(x) - log(lag(x))) * 100},
-      .names = "{.col}_log_diff"
+      .fns = \(x) log(x) * 100,
+      .names = "{.col}_log"
     )
   ) |>
-  print()
+  # Compute pct_change for all variables except variables already in log
+  mutate(
+    .by = country,
+    across(
+      .cols = !c(time, ends_with("_log")),
+      .fns = \(x) {((x - lag(x))/lag(x)) * 100},
+      .names = "{.col}_pct_change_month"
+    ),
+    across(
+      .cols = !c(time, ends_with("_log")),
+      .fns = \(x) {((x - lag(x, 12))/lag(x, 12)) * 100},
+      .names = "{.col}_pct_change_annual"
+    )
+  )
 
 
 write_csv(
   x = df_country_data, 
   file = here(path_processed_data_main_data_folder, "df-country-data.csv")
 )
-
-
 
