@@ -1,0 +1,313 @@
+\documentclass{beamer}
+
+
+% Thème épuré
+\usetheme{CambridgeUS}
+\usecolortheme{rose}
+\usefonttheme{professionalfonts}
+
+% Encodage et langue
+\usepackage[utf8]{inputenc}
+\usepackage[american]{babel}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{tablefootnote}
+\usepackage{array}
+\usepackage{tabularray}
+\usepackage{setspace}
+\usepackage{subcaption}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{dsfont}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{etoolbox}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage[table]{xcolor}
+
+
+
+% Titre et informations
+\title[Macro Impacts of Copper Prices]{Macroeconomical Impacts of Copper Prices: Are they Different from Oil Prices Shocks}
+
+\author{Romain CAPLIEZ}
+
+\institute[IFPEN / Nanterre]{
+  IFP Energies nouvelles, 1 et 4 avenue de Bois-Préau, 92852 Rueil-Malmaison, France
+
+  EconomiX, University of Paris Nanterre
+}
+
+\date{December 16, 2026}
+
+\begin{document}
+
+% Page de titre
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{Introduction}
+\begin{frame}{Motivations}
+  \begin{itemize}
+    \item Energy price shocks have been considered a major source of business cycle fluctuations (\cite{Bernanke2025}, \cite{Gagliardone2026})
+    \item Large literature on the effect of oil shocks on inflation (\cite{Alessandri2025}, \cite{Casoli2024}, \cite{Cunado2015})
+    \item Until recently, literature overlooked impact from metals price shocks \citep{MirandaPinto2024}
+    \item Metals such as copper are expected to become more relevant in the energy transition (\cite{IEA2026}, \cite{Boer2024})
+  \end{itemize}
+
+  $\rightarrow$ Impacts of copper price shocks are expected to be different than those of oil shocks
+  
+  \medskip
+  
+  $\rightarrow$ As the importance of copper become more prevalent, the macroeconomical impacts are expected to grow stronger
+\end{frame}
+
+\begin{frame}{Literature Review}
+  \begin{itemize}
+  \item \cite{Cunado2015} : Analyze the macroeconomical impacts of structural oil shocks to Asian countries
+  \item \cite{Herrera2020} : Compare impacts of oil shocks depending on the identification scheme $\rightarrow$ SVAR
+    \item \cite{Casoli2024} : Study the relationship between oil and gas energy shocks and inflation dynamics in Europe $\rightarrow$ Bayesian SVAR
+    \item \cite{Alessandri2025} : Study how supply shocks of natural gas affect output and inflation $\rightarrow$ SVAR
+    \item \cite{Considine2023} : Examine the effects of critical mineral price shocks 
+    on major global and country-specific macroeconomic indicator $\rightarrow$ GVAR
+    \item \cite{MirandaPinto2024} : Study the inflationary effects of imported metal price shocks and compare it to oil shocks $\rightarrow$ IV local projections
+  \end{itemize}
+\end{frame}
+
+
+
+   % \section{Research question and contributions}
+
+\begin{frame}{Research question}
+  \begin{block}{General problematic}
+    How copper price shocks affect european countries from a macroeconomical standpoint? Is it different than the effect of oil price shocks?
+  \end{block}
+
+  \begin{block}{Underlying questions}
+    \begin{itemize}
+      \item What are the macroeconomical effects of copper and oil shocks?
+      \item How do they compare to each other?
+      \item Are the effects homogenous across european countries?
+      \item Does copper shocks becomes more prevalent as the transition progresses?
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+%Methodologie
+\begin{frame}{Methodology}
+  Local projections
+  \begin{equation*}
+    y_{t+h} - y_{t-1} = \alpha_h + \beta_h z_t + \sum_{l=1}^{12} \gamma_{h,l} X_{t-l} + u_t \quad h = 1, \dots, 48
+  \end{equation*}
+
+$\beta_h$ represent the cumulative response of $y$ at date $t+h$ after a unit shock of $z$ at date $t$
+
+\medskip
+
+$z$ is the shock variable $\rightarrow$ LME copper returns and WTI/Brent oil returns (each in different local projections).
+
+\medskip
+
+With local projections it is easier to compute IRF than with a VAR. It is also much simpler to do panel and non-linear analysis as it is only simple regressions at each horizons.  
+\end{frame}
+
+
+
+
+\begin{frame}{Specifications (based on \cite{Alessandri2025})}
+  \begin{equation*}
+    y_{t+h} - y_{t-1} = \alpha_h + \beta_h z_t + \sum_{l=1}^{12} \gamma_{h,l} X_{t-l} + u_t \quad h = 1, \dots, 48
+  \end{equation*}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \setlength{\tabcolsep}{4pt}
+
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lcccc}
+      \toprule
+      & \textbf{(1)} & \textbf{(2)} & \textbf{(3)} & \textbf{(4)} \\
+      & \textbf{HICP Total} & \textbf{HICP Manuf. Goods} & \textbf{HICP Energy} & \textbf{HICP Total} \\
+      & \textit{(without energy)} & \textit{(without energy)} & & \\
+      \midrule
+      \multicolumn{5}{l}{\textit{Controls (month variation)}} \\
+      \addlinespace[2pt]
+      Lag $y$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+      PPI Manufacture & $\checkmark$ & $\checkmark$ & & $\checkmark$ \\
+      Prod Manufacture & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+      IPP Electricity & & & $\checkmark$ & $\checkmark$ \\
+      Prod. Electricity & & & $\checkmark$ & $\checkmark$ \\
+      HICP Total & & & $\checkmark$ & \\
+      HICP Energy & & & & $\checkmark$ \\
+      STOXX Europe 600 & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+      Commodity real prices$^{*}$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+
+  \vspace{4pt}
+  \raggedright\tiny
+  \textit{Notes :} Series are seasonnaly adjusted (SA). Dependant variables are in log ($y_{t+h} - y_{t-1}$). \\
+  $^{*}$ Real price of oil (WTI/Brent) for copper shocks LP ; Real price of copper (LME) for oil shocks LP ; Prices are deflated using the US CPI. 
+\end{frame}
+
+\begin{frame}{What shock to use ?}
+  \begin{block}{Change in real prices}
+    \begin{itemize}
+      \item Easy to compute
+      \item endogeneity problem ?
+      \item Coherent results
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Structural shocks from SVAR}
+    \begin{itemize}
+      \item Need to compute a structural SVAR $\rightarrow$ which empirical strategy to use ? $\rightarrow$ Incomplete identification from \cite{Baumeister2019}
+      \item Exogeneous shocks
+      \item Incoherent results
+    \end{itemize}
+  \end{block}
+
+  $\Rightarrow$ A solution ? Instrument (when possible) change in real prices with specific demand and supply structural shocks (2SLS)
+\end{frame}
+
+\begin{frame}{Identification of structural shocks : oil}
+  Taken from \cite{Baumeister2019}.
+
+  They estimate a Bayesian SVAR with priors on contemporaneous coefficients and allow for error measurement in the inventory variations.
+
+  \begin{align*}
+    &q_t = \alpha_p p_t + \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{qt}  \\
+    &y_t = \beta_p p_t + \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{yt} \\
+    &q_t = \gamma_p p_t + \gamma_y y_t + \gamma_s \Delta s_t +  \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{pt} \\
+    &\Delta s_t = \phi_q q_t + \phi_y y_t + \phi_p p_t +  \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{st}
+  \end{align*}
+  
+\end{frame}
+
+\begin{frame}{Identification of structural shocks : copper}
+  Estimate a Bayesian SVAR with priors on contemporaneous coefficients taken from \cite{Capliez2026}. 
+  \begin{align*}
+    &q_t = \alpha_y y_t + \alpha_p p_t + \alpha_s \Delta s_t + \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{qt}  \\
+    &y_t = \beta_q q_t + \beta_p p_t + \beta_s \Delta s_t + \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{yt} \\
+    &p_t = \gamma_q q_t + \gamma_y y_t + \gamma_s \Delta s_t +  \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{pt} \\
+    &\Delta s_t = \phi_q q_t + \phi_y y_t + \phi_p p_t +  \sum_{i=1}^{12} \mathbf{B}_i  \mathbf{X}_{t-i} + u_{st}
+  \end{align*}
+\end{frame}
+
+
+\begin{frame}{Strategy}
+  \begin{block}{Linear Panel LP}
+    \begin{itemize}
+      \item 25 European countries
+      \item Individual fixed effects
+      \item 2SLS: Real prices instrumented by supply and specific demand shocks
+      \item One global $\beta_h$
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Linear country LP}
+    \begin{itemize}
+      \item 25 Individual Local Projections
+      \item 2SLS: Real prices instrumented by supply and specific demand shocks
+      \item One $\beta_h$ by country
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Time varying LP}
+    \begin{itemize}
+      \item Panel or individual
+      \item No instrument (in coming ?)
+      \item $\beta_h(t)$ change across the time period
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Panel results}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/lp-lin-panel/lp-lin-panel-2SLS.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France results}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/lp-lin-country/2SLS-pct-change/france-lp-lin-2SLS.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Romania results}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/lp-lin-country/2SLS-pct-change/romania-lp-lin-2SLS.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact: HICP (non energy): copper shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/horizon-fixed/france-tvlp-copper-shock-hicp-total-ne-sa-log.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact: HICP (non energy): copper shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/heat-map/france-tvlp-copper-shock-hicp-total-ne-sa-log.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact : HICP (non energy): copper shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/date-fixed/france-tvlp-copper-shock-hicp-total-ne-sa-log.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact: HICP (non energy): oil shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/date-fixed/france-tvlp-oil-shock-hicp-total-ne-sa-log.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact: HICP Energy: copper shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/date-fixed/france-tvlp-copper-shock-hicp-energy-sa-log.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{France TV impact: HICP Energy: oil shock}
+  \begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../../04-output/graphs/TVLP/date-fixed/france-tvlp-oil-shock-hicp-energy-sa-log.png}
+  \end{figure}
+\end{frame}
+
+
+% Bibliographie
+\section{Bibliography}
+\begin{frame}[allowframebreaks]{Références}
+  \scriptsize
+  \bibliographystyle{apalike}
+  \bibliography{../../bibliographie.bib}
+\end{frame}
+
+% Fin de la présentation
+\end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
+
