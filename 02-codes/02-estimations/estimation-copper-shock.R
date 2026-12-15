@@ -383,7 +383,7 @@ BHSBVAR_estimation <-
     variables = c(
       "copper_production_sa_log_diff",
       "world_industrial_production_sa_log_diff",
-      "LCPCASH_sa_log_diff",
+      "LCPCASH_av_sa_real_log_diff",
       "LCPWARE_delta_sa"
     ),
     shocknames =
@@ -412,3 +412,36 @@ BHSBVAR_estimation <-
   )
 tictoc::toc()
 
+
+
+
+
+
+
+## irf_res <- IRF(results = BHSBVAR_estimation$estimation, h = 24, acc = TRUE, cri = 0.68)
+
+## # 2. Noms des variables et des 4 chocs structurels (à adapter selon votre identification)
+## varnames <- c(
+##   "Copper Production",
+##   "World Industrial Prod.",
+##   "Copper Price (LCPCASH)",
+##   "Copper Inventories (LCPWARE)"
+## )
+
+## shocknames <- c(
+##   "Supply Shock",
+##   "Economic Activity Shock",
+##   "Consumption Demand Shock",
+##   "Inventory Demand Shock"
+## )
+
+## # 3. Tracé des IRFs (grille 4x4 : 4 variables x 4 chocs)
+## par(mfrow = c(4, 4), mar = c(3, 3, 2, 1))
+## IRF_Plots(
+##   results = irf_res,
+##   varnames = varnames,
+##   shocknames = shocknames,
+##   xlab = "Horizon",
+##   ylab = "Réponse"
+## )
+## par(mfrow = c(1, 1))
