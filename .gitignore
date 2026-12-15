@@ -6,3 +6,14 @@
 .quarto
 */ltximg
 /04-output/
+*.el
+*.aux
+*.bbl
+*.log
+*.nav
+*.out
+*.rel
+*.snm
+*.gz
+*.toc
+*.blg
