@@ -17,7 +17,9 @@
 #' @return A dataframe with mean and IC for linear LP
 sub_function_lp_lin_res_country <- function(df, country_name, var_endog,
                                             var_exog_copper, var_exog_oil,
-                                            shock_copper, shock_oil) {
+                                            shock_copper, shock_oil,
+                                            cumul_mult = TRUE, lags_endog = 24,
+                                            hor = 24, lags_exog = 24, trend = 1) {
   # Df with endogenous variable
   df_endog <-
     df |>
@@ -53,14 +55,14 @@ sub_function_lp_lin_res_country <- function(df, country_name, var_endog,
     lp_lin_iv(
       endog_data = df_endog,
       shock = df_shock_copper,
-      cumul_mult = TRUE,
-      lags_endog = 24,
+      cumul_mult = cumul_mult,
+      lags_endog = lags_endog,
       confint = 1.96,
-      hor = 24,
-      trend = 1,
+      hor = hor,
+      trend = trend,
       lags_criterion = NaN,
       exog_data = df_exog_copper,
-      lags_exog = 24
+      lags_exog = lags_exog
     )
 
   # LP res for the oil shock
@@ -68,14 +70,14 @@ sub_function_lp_lin_res_country <- function(df, country_name, var_endog,
     lp_lin_iv(
       endog_data = df_endog,
       shock = df_shock_oil,
-      cumul_mult = TRUE,
-      lags_endog = 24,
+      cumul_mult = cumul_mult,
+      lags_endog = lags_endog,
       confint = 1.96,
-      hor = 24,
-      trend = 1,
+      hor = hor,
+      trend = trend,
       lags_criterion = NaN,
       exog_data = df_exog_oil,
-      lags_exog = 24
+      lags_exog = lags_exog
     )
 
   # Transform LP res for copper into a Dataframe
@@ -130,7 +132,9 @@ sub_function_lp_lin_res_country <- function(df, country_name, var_endog,
 #' @return A graph with IRFs for all specifications
 function_lp_lin_graph_country <- function(df, country_name, list_endog,
                                           list_exog_copper, list_exog_oil,
-                                          shock_copper, shock_oil) {
+                                          shock_copper, shock_oil, cumul_mult = TRUE,
+                                          lags_endog = 24,
+                                          hor = 24, lags_exog = 24, trend = 1) {
   # Df with results for LP with copper and oil shocks
   # Do 1 LP for each specification. Each specifications are join in rows with
   # the endogenous indicated in the `var_endog` variable of the Df
@@ -145,35 +149,49 @@ function_lp_lin_graph_country <- function(df, country_name, list_endog,
           var_exog_copper = var_exog_copper,
           var_exog_oil = var_exog_oil,
           shock_copper = shock_copper,
-          shock_oil = shock_oil
+          shock_oil = shock_oil,
+          cumul_mult = cumul_mult,
+          lags_endog = lags_endog,
+          hor = hor,
+          lags_exog = lags_exog,
+          trend = trend
         )
       }
     )
 
   # Graph fwith IRF for copper and oil shocks for all specifications
+  # Graph fwith IRF for copper and oil shocks for all specifications
   graph <-
     lp_lin_indiv |>
     ggplot(aes(x = h)) +
     # Area for CI for copper shock
-    geom_ribbon(aes(ymin = res_copper_low, ymax = res_copper_up),
-                fill = "red", alpha = 0.2) +
+    geom_ribbon(aes(ymin = res_copper_low, ymax = res_copper_up,
+                    fill = "Copper price shock"), alpha = 0.2) +
     # Area for CI for oil shock
-    geom_ribbon(aes(ymin = res_oil_low, ymax = res_oil_up),
-                fill = "blue", alpha = 0.2) +
+    geom_ribbon(aes(ymin = res_oil_low, ymax = res_oil_up, fill = "Oil price shock"),
+                alpha = 0.2) +
     # Mean IRF for copper shock
-    geom_line(aes(y = res_copper_mean), color = "red", linewidth = 1) +
+    geom_line(aes(y = res_copper_mean, color = "Copper price shock"), linewidth = 1) +
     # Mean IRF for oil shock
-    geom_line(aes(y = res_oil_mean), color = "blue", linewidth = 1) +
+    geom_line(aes(y = res_oil_mean, color = "Oil price shock"), linewidth = 1) +
     geom_hline(yintercept =  0, color = "black") +
+    scale_color_manual(
+      name   = NULL,
+      values = c("Copper price shock" = "red", "Oil price shock" = "blue")
+    ) +
+    scale_fill_manual(
+      name   = NULL,
+      values = c("Copper price shock" = "red", "Oil price shock" = "blue")
+    ) +
     labs(
       y = NULL,
-      x = NULL,
-      title = country_name
+      x = NULL
     ) +
     theme(
-      panel.grid = element_blank()
+      panel.grid = element_blank(),
+      legend.position = "bottom"
     ) +
-    facet_wrap(facets = vars(var_endog), ncol = 3, scales = "free")
+    facet_wrap(facets = vars(var_endog), scales = "free")
 
   return(
     list(

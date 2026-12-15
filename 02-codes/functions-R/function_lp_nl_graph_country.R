@@ -22,7 +22,9 @@
 sub_function_lp_nl_res_country <- function(df, country_name, var_endog,
                                            var_exog_copper, var_exog_oil,
                                            shock_copper, shock_oil,
-                                           switching_var, df_gamma) {
+                                           switching_var, df_gamma,
+                                           cumul_mult = TRUE, lags_endog = 24,
+                                           hor = 24, lags_exog = 24, trend = 1) {
   # Df with endogenous variable
   df_country <-
     df |>
@@ -81,14 +83,14 @@ sub_function_lp_nl_res_country <- function(df, country_name, var_endog,
     lp_nl_iv(
       endog_data = df_endog,
       shock = df_shock_copper,
-      cumul_mult = TRUE,
-      lags_endog = 24,
+      cumul_mult = cumul_mult,
+      lags_endog = lags_endog,
       confint = 1.96,
-      hor = 24,
-      trend = 1,
+      hor = hor,
+      trend = trend,
       lags_criterion = NaN,
       exog_data = df_exog_copper,
-      lags_exog = 24,
+      lags_exog = lags_exog,
       switching = df_switching,
       gamma = gamma_copper,
       use_hp = FALSE
@@ -99,14 +101,14 @@ sub_function_lp_nl_res_country <- function(df, country_name, var_endog,
     lp_nl_iv(
       endog_data = df_endog,
       shock = df_shock_oil,
-      cumul_mult = TRUE,
-      lags_endog = 24,
+      cumul_mult = cumul_mult,
+      lags_endog = lags_endog,
       confint = 1.96,
-      hor = 24,
-      trend = 1,
+      hor = hor,
+      trend = trend,
       lags_criterion = NaN,
       exog_data = df_exog_oil,
-      lags_exog = 24,
+      lags_exog = lags_exog,
       switching = df_switching,
       gamma = gamma_oil,
       use_hp = FALSE
@@ -166,10 +168,129 @@ sub_function_lp_nl_res_country <- function(df, country_name, var_endog,
 #' variable to be used as the transition variable in the transition function
 #' @return A graph with IRFs for all specifications (left panel = Regime 1 and
 #' right panel = Regime 2)
+## function_lp_nl_graph_country <- function(df, country_name, list_endog,
+##                                           list_exog_copper, list_exog_oil,
+##                                          shock_copper, shock_oil, switching_var,
+##                                          df_gamma) {
+##   # Df with results for LP with copper and oil shocks
+##   # Do 1 LP for each specification. Each specifications are join in rows with
+##   # the endogenous indicated in the `var_endog` variable of the Df
+##   lp_nl_indiv <-
+##     pmap_dfr(
+##       list(list_endog, list_exog_copper, list_exog_oil),
+##       \(var_endog, var_exog_copper, var_exog_oil) {
+##         sub_function_lp_nl_res_country(
+##           df = df,
+##           country_name = country_name,
+##           var_endog = var_endog,
+##           var_exog_copper= var_exog_copper,
+##           var_exog_oil = var_exog_oil,
+##           shock_copper = shock_copper,
+##           shock_oil = shock_oil,
+##           switching_var = switching_var,
+##           df_gamma = df_gamma
+##         )
+##       }
+##     )
+
+##   # NEED TO MODIFY ->  NOT SCALABLE
+##   # Need to separate variables in 3 groups to have lisible graphs
+##   # Group with hicp as endogenous variables
+##   hicp_group <-
+##     list_endog[1:3]
+
+##   # Group with prodcer prices as endogenous variables
+##   producer_prices_group <-
+##     list_endog[4:6]
+
+##   # group with production as endogenous vaables
+##   production_group <-
+##     list_endog[7:9]
+
+##   # List containing all the groups
+##   list_group <- list(hicp_group, producer_prices_group, production_group)
+
+##   # Empty list to store graphs for each groups
+##   list_graph <- list(NA, NA, NA)
+
+##   num <- 1
+
+##   # Create a graph for each group
+##   for (group in list_group){
+##     # Graph for the left panel : regime 1
+##     graph_s1 <-
+##       lp_nl_indiv |>
+##       # Keep only variables for the wanted group
+##       filter(var_endog %in% group) |>
+##       ggplot(aes(x = h)) +
+##        # Area for CI for copper shock
+##       geom_ribbon(aes(ymin = res_copper_s1_low, ymax = res_copper_s1_up),
+##                   fill = "red", alpha = 0.2) +
+##       # Area for CI for oil shock
+##       geom_ribbon(aes(ymin = res_oil_s1_low, ymax = res_oil_s1_up),
+##                   fill = "blue", alpha = 0.2) +
+##       # Mean IRF for copper shock
+##       geom_line(aes(y = res_copper_s1_mean), color = "red", linewidth = 1) +
+##       # Mean IRF for oil shock
+##       geom_line(aes(y = res_oil_s1_mean), color = "blue", linewidth = 1) +
+##       geom_hline(yintercept =  0, color = "black") +
+##       labs(
+##         y = NULL,
+##         x = NULL,
+##         title = country_name
+##       ) +
+##       theme(
+##         panel.grid = element_blank()
+##       ) +
+##       facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
+
+##     # Graph for the right panel : regime2
+##     graph_s2 <-
+##       lp_nl_indiv |>
+##       # Keep only variables for the wanted group
+##       filter(var_endog %in% group) |>
+##       ggplot(aes(x = h)) +
+##       # Area for CI for copper shock
+##       geom_ribbon(aes(ymin = res_copper_s2_low, ymax = res_copper_s2_up),
+##                   fill = "red", alpha = 0.2) +
+##       # Area for CI for oil shock
+##       geom_ribbon(aes(ymin = res_oil_s2_low, ymax = res_oil_s2_up),
+##                   fill = "blue", alpha = 0.2) +
+##       # Mean IRF for copper shock
+##       geom_line(aes(y = res_copper_s2_mean), color = "red", linewidth = 1) +
+##       # Mean IRF for oil shock
+##       geom_line(aes(y = res_oil_s2_mean), color = "blue", linewidth = 1) +
+##       geom_hline(yintercept =  0, color = "black") +
+##       labs(
+##         y = NULL,
+##         x = NULL,
+##         title = country_name
+##       ) +
+##       theme(
+##         panel.grid = element_blank()
+##       ) +
+##       facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
+
+##     # Store the combine graph in the list
+##     list_graph[[num]] <- graph_s1 + graph_s2
+
+##     num <- num + 1
+##   }
+
+
+##   return(
+##     list(
+##       df_lp_nl = lp_nl_indiv,
+##       graph_lp_nl = list_graph
+##     )
+##   )
+## }
+
 function_lp_nl_graph_country <- function(df, country_name, list_endog,
-                                          list_exog_copper, list_exog_oil,
+                                         list_exog_copper, list_exog_oil,
                                          shock_copper, shock_oil, switching_var,
-                                         df_gamma) {
+                                         df_gamma, cumul_mult = TRUE, lags_endog = 24,
+                                         hor = 24, lags_exog = 24, trend = 1) {
   # Df with results for LP with copper and oil shocks
   # Do 1 LP for each specification. Each specifications are join in rows with
   # the endogenous indicated in the `var_endog` variable of the Df
@@ -186,100 +307,76 @@ function_lp_nl_graph_country <- function(df, country_name, list_endog,
           shock_copper = shock_copper,
           shock_oil = shock_oil,
           switching_var = switching_var,
-          df_gamma = df_gamma
+          df_gamma = df_gamma,
+          cumul_mult = cumul_mult,
+          lags_endog = lags_endog,
+          hor = hor,
+          lags_exog = lags_exog,
+          trend = trend
         )
       }
     )
 
-  # NEED TO MODIFY ->  NOT SCALABLE
-  # Need to separate variables in 3 groups to have lisible graphs
-  # Group with hicp as endogenous variables
-  hicp_group <-
-    list_endog[1:3]
+  
+  # Graph for the left panel : regime 1
+  graph_s1 <-
+    lp_nl_indiv |>
+    ggplot(aes(x = h)) +
+    # Area for CI for copper shock
+    geom_ribbon(aes(ymin = res_copper_s1_low, ymax = res_copper_s1_up),
+                fill = "red", alpha = 0.2) +
+    # Area for CI for oil shock
+    geom_ribbon(aes(ymin = res_oil_s1_low, ymax = res_oil_s1_up),
+                fill = "blue", alpha = 0.2) +
+    # Mean IRF for copper shock
+    geom_line(aes(y = res_copper_s1_mean), color = "red", linewidth = 1) +
+    # Mean IRF for oil shock
+    geom_line(aes(y = res_oil_s1_mean), color = "blue", linewidth = 1) +
+    geom_hline(yintercept =  0, color = "black") +
+    labs(
+      y = NULL,
+      x = NULL,
+      title = country_name
+    ) +
+    theme(
+      panel.grid = element_blank()
+    ) +
+    facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
 
-  # Group with prodcer prices as endogenous variables
-  producer_prices_group <-
-    list_endog[4:6]
+  # Graph for the right panel : regime2
+  graph_s2 <-
+    lp_nl_indiv |>
+    ggplot(aes(x = h)) +
+    # Area for CI for copper shock
+    geom_ribbon(aes(ymin = res_copper_s2_low, ymax = res_copper_s2_up),
+                fill = "red", alpha = 0.2) +
+    # Area for CI for oil shock
+    geom_ribbon(aes(ymin = res_oil_s2_low, ymax = res_oil_s2_up),
+                fill = "blue", alpha = 0.2) +
+    # Mean IRF for copper shock
+    geom_line(aes(y = res_copper_s2_mean), color = "red", linewidth = 1) +
+    # Mean IRF for oil shock
+    geom_line(aes(y = res_oil_s2_mean), color = "blue", linewidth = 1) +
+    geom_hline(yintercept =  0, color = "black") +
+    labs(
+      y = NULL,
+      x = NULL,
+      title = country_name
+    ) +
+    theme(
+      panel.grid = element_blank()
+    ) +
+    facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
 
-  # group with production as endogenous vaables
-  production_group <-
-    list_endog[7:9]
+  # Store the combine graph in the list
+  graph <- graph_s1 + graph_s2
 
-  # List containing all the groups
-  list_group <- list(hicp_group, producer_prices_group, production_group)
-
-  # Empty list to store graphs for each groups
-  list_graph <- list(NA, NA, NA)
-
-  num <- 1
-
-  # Create a graph for each group
-  for (group in list_group){
-    # Graph for the left panel : regime 1
-    graph_s1 <-
-      lp_nl_indiv |>
-      # Keep only variables for the wanted group
-      filter(var_endog %in% group) |>
-      ggplot(aes(x = h)) +
-       # Area for CI for copper shock
-      geom_ribbon(aes(ymin = res_copper_s1_low, ymax = res_copper_s1_up),
-                  fill = "red", alpha = 0.2) +
-      # Area for CI for oil shock
-      geom_ribbon(aes(ymin = res_oil_s1_low, ymax = res_oil_s1_up),
-                  fill = "blue", alpha = 0.2) +
-      # Mean IRF for copper shock
-      geom_line(aes(y = res_copper_s1_mean), color = "red", linewidth = 1) +
-      # Mean IRF for oil shock
-      geom_line(aes(y = res_oil_s1_mean), color = "blue", linewidth = 1) +
-      geom_hline(yintercept =  0, color = "black") +
-      labs(
-        y = NULL,
-        x = NULL,
-        title = country_name
-      ) +
-      theme(
-        panel.grid = element_blank()
-      ) +
-      facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
-
-    # Graph for the right panel : regime2
-    graph_s2 <-
-      lp_nl_indiv |>
-      # Keep only variables for the wanted group
-      filter(var_endog %in% group) |>
-      ggplot(aes(x = h)) +
-      # Area for CI for copper shock
-      geom_ribbon(aes(ymin = res_copper_s2_low, ymax = res_copper_s2_up),
-                  fill = "red", alpha = 0.2) +
-      # Area for CI for oil shock
-      geom_ribbon(aes(ymin = res_oil_s2_low, ymax = res_oil_s2_up),
-                  fill = "blue", alpha = 0.2) +
-      # Mean IRF for copper shock
-      geom_line(aes(y = res_copper_s2_mean), color = "red", linewidth = 1) +
-      # Mean IRF for oil shock
-      geom_line(aes(y = res_oil_s2_mean), color = "blue", linewidth = 1) +
-      geom_hline(yintercept =  0, color = "black") +
-      labs(
-        y = NULL,
-        x = NULL,
-        title = country_name
-      ) +
-      theme(
-        panel.grid = element_blank()
-      ) +
-      facet_wrap(facets = vars(var_endog), ncol = 1, scales = "free")
-
-    # Store the combine graph in the list
-    list_graph[[num]] <- graph_s1 + graph_s2
-
-    num <- num + 1
-  }
   
   
   return(
     list(
       df_lp_nl = lp_nl_indiv,
-      graph_lp_nl = list_graph
+      graph_lp_nl = graph
     )
   )
 }

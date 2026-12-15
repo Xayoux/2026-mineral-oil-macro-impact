@@ -8,20 +8,21 @@
 #' @param df_switching Tibble containing the switching variable (only one variable)
 #' @return The R² value of the first horizon for the NL-LP
 obj_func <- function(g, df_endog, df_shock, df_exog,
-                            df_switching) {
+                     df_switching, lags_endog = 24, cumul_mult = TRUE,
+                     trend = 1, lags_exog = 24) {
   tryCatch({
     # NL-LP with 24 lags for 1 horizon
     res <- lp_nl_iv(
       endog_data     = df_endog,
       shock          = df_shock,
-      cumul_mult     = TRUE,
-      lags_endog     = 24,
+      cumul_mult     = cumul_mult,
+      lags_endog     = lags_endog,
       confint        = 1.96,
       hor            = 1,
-      trend          = 1,
+      trend          = trend,
       lags_criterion = NaN,
       exog_data      = df_exog,
-      lags_exog      = 24,
+      lags_exog      = lags_exog,
       switching      = df_switching,
       gamma          = g,
       use_hp         = FALSE
@@ -57,7 +58,8 @@ obj_func <- function(g, df_endog, df_shock, df_exog,
 function_grid_search_lp_gamma_country_specific <- function(df, country_name, var_endog,
                                            var_exog_copper, var_exog_oil,
                                            shock_copper, shock_oil,
-                                          switching_var) {
+                                          switching_var,lags_endog = 24, cumul_mult = TRUE,
+                                          trend = 1, lags_exog = 24) {
   # Df with all variables
   df_country <-
     df |>
@@ -105,7 +107,11 @@ function_grid_search_lp_gamma_country_specific <- function(df, country_name, var
         df_endog = df_endog,
         df_shock = df_shock_copper,
         df_exog = df_exog_copper,
-        df_switching = df_switching
+        df_switching = df_switching,
+        lags_endog = lags_endog,
+        cumul_mult = cumul_mult,
+        trend = trend,
+        lags_exog = lags_exog
       )
     )
 
@@ -122,7 +128,11 @@ function_grid_search_lp_gamma_country_specific <- function(df, country_name, var
         df_endog = df_endog,
         df_shock = df_shock_oil,
         df_exog = df_exog_oil,
-        df_switching = df_switching
+        df_switching = df_switching,
+        lags_endog = lags_endog,
+        cumul_mult = cumul_mult,
+        trend = trend,
+        lags_exog = lags_exog
       )
     )
 
@@ -160,9 +170,11 @@ function_grid_search_lp_gamma_country_specific <- function(df, country_name, var
 #' @param switching_var Character indicating the switching variable
 #' @return A tibble with the best gamma for all specification
 function_grid_search_lp_gamma_country <- function(df, country_name, list_endog,
-                                                         list_exog_copper, list_exog_oil,
-                                                         shock_copper, shock_oil,
-                                                         switching_var) {
+                                                  list_exog_copper, list_exog_oil,
+                                                  shock_copper, shock_oil,
+                                                  switching_var,
+                                                  lags_endog = 24, cumul_mult = TRUE,
+                                                  trend = 1, lags_exog = 24) {
   # Combine all specifications into one list
   list_param <-
     list(
@@ -184,7 +196,11 @@ function_grid_search_lp_gamma_country <- function(df, country_name, list_endog,
         var_exog_oil = var_exog_oil,
         shock_copper = shock_copper,
         shock_oil = shock_oil,
-        switching_var = switching_var
+        switching_var = switching_var,
+        lags_endog = lags_endog,
+        cumul_mult = cumul_mult,
+        trend = trend,
+        lags_exog = lags_exog
       )
     )
 
